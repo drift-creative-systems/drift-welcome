@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       Drift: Welcome
  * Plugin URI:        https://driftcreativesystems.co.uk/
- * Description:       Replaces the wp-admin dashboard with one welcome panel and a grid of quick links, so editors land somewhere useful. Optional white labelling of the admin bar, footer and login screen, and admin menus hidden from everyone except agency users.
- * Version:           1.0.0
+ * Description:       Replaces the wp-admin dashboard with one welcome panel and a grid of quick links, so editors land somewhere useful.
+ * Version:           2.0.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Drift Creative Systems
@@ -36,23 +36,19 @@ if ( defined( 'DRIFT_WELCOME_VERSION' ) ) {
 	return;
 }
 
-define( 'DRIFT_WELCOME_VERSION', '1.0.0' );
+define( 'DRIFT_WELCOME_VERSION', '2.0.0' );
 define( 'DRIFT_WELCOME_FILE', __FILE__ );
 define( 'DRIFT_WELCOME_PATH', plugin_dir_path( __FILE__ ) );
 define( 'DRIFT_WELCOME_URL', plugin_dir_url( __FILE__ ) );
 
 require_once DRIFT_WELCOME_PATH . 'includes/class-drift-welcome-settings.php';
 require_once DRIFT_WELCOME_PATH . 'includes/class-drift-welcome-admin.php';
-require_once DRIFT_WELCOME_PATH . 'includes/class-drift-welcome-admin-access.php';
-require_once DRIFT_WELCOME_PATH . 'includes/class-drift-welcome-white-label.php';
 require_once DRIFT_WELCOME_PATH . 'includes/class-drift-welcome-dashboard.php';
 
 add_action(
 	'plugins_loaded',
 	function () {
 		Drift_Welcome_Admin::init();
-		Drift_Welcome_Admin_Access::init();
-		Drift_Welcome_White_Label::init();
 		Drift_Welcome_Dashboard::init();
 	}
 );

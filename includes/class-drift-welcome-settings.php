@@ -1,8 +1,7 @@
 <?php
 /**
  * The dashboard settings: welcome panel, quick links and colours, all in one
- * option (self::OPTION). The White Label tab has its own option, see
- * class-drift-welcome-white-label.php.
+ * option (self::OPTION).
  *
  * Analytics and Support differ per site, so each is entered once and its
  * card only appears once a URL is set. The Team card's post type slug is
@@ -142,7 +141,7 @@ final class Drift_Welcome_Settings {
 	/**
 	 * Images are stored as attachment IDs rather than URLs, so they survive a
 	 * staging to live domain change. Anything that isn't an existing image
-	 * attachment becomes 0 ("no image"). The White Label tab uses this too.
+	 * attachment becomes 0 ("no image").
 	 *
 	 * @param mixed $value Raw attachment ID from the media picker.
 	 * @return int

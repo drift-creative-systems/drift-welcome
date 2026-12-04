@@ -2,7 +2,7 @@
 
 # Drift: Welcome
 
-Free WordPress plugin by **Drift Creative Systems**. Replaces the wp-admin dashboard with one welcome panel (logo, heading, message) and a grid of quick-link cards, so editors land somewhere useful. Optional white labelling of the admin bar, footer and login screen, and admin menus hidden from everyone except agency users. Settings are under **Settings → Drift: Welcome**.
+Free WordPress plugin by **Drift Creative Systems**. Replaces the wp-admin dashboard with one welcome panel (logo, heading, message) and a grid of quick-link cards, so editors land somewhere useful. Settings are under **Settings → Drift: Welcome**.
 
 - WordPress.org slug: `drift-welcome` (submission pending)
 - Licence: GPL-2.0-or-later
@@ -16,15 +16,13 @@ The user-facing documentation is [readme.txt](readme.txt), which WordPress.org d
 drift-welcome.php                              Bootstrap: duplicate-install guard, constants, requires, init on plugins_loaded
 includes/
   class-drift-welcome-settings.php             The drift_welcome_settings option: defaults, per-tab save (SECTIONS), sanitising
-  class-drift-welcome-admin.php                Settings → Drift: Welcome: tabs, Welcome/Quick links/Colours forms, shared media_field()/color_field(), admin footer, Bonsai Dashboard conflict notice
-  class-drift-welcome-white-label.php          White Label tab (drift_welcome_white_label): WordPress branding, admin bar logo, footer text, login screen
-  class-drift-welcome-admin-access.php         "Agency user" profile checkbox and menu hiding/blocking for everyone else (drift_welcome_hidden_menus)
+  class-drift-welcome-admin.php                Settings → Drift: Welcome: tabs, Welcome/Quick links/Colours forms, media_field()/color_field(), admin footer, Bonsai Dashboard conflict notice, moved-to-Veneer notice
   class-drift-welcome-dashboard.php            Removes every other dashboard widget, registers the panel, builds the quick links
 assets/
   dashboard.css                                The panel. Dashboard only
   admin.css                                    Settings screen. Settings screen only
   admin.js                                     jQuery: image pickers, colour pickers, custom cards repeater
-uninstall.php                                  Removes the options on every site in a network, and the agency user meta
+uninstall.php                                  Removes the options on every site in a network, and the plugin's user meta (1.x leftovers included)
 ```
 
 ## How the dashboard replacement works
@@ -34,6 +32,12 @@ uninstall.php                                  Removes the options on every site
 Widgets are removed from `$wp_meta_boxes`, not hidden with CSS, so a plugin added later is swept up without this plugin knowing its widget ID.
 
 **Bonsai Dashboard** does the same job. If both are active, each sweep removes the other's widget and the dashboard is empty. A notice on the Dashboard, Plugins and settings screens says so.
+
+## White labelling and menu hiding (removed in 2.0.0)
+
+1.x had a White Label tab (admin branding, login screen) and agency users with admin menu hiding. **Drift: Veneer** does both, so 2.0.0 removed them. Nothing is migrated: Veneer has its own option and its own `drift_veneer_agency_user` meta.
+
+`Drift_Welcome_Admin::moved_notice()` shows on the Dashboard, Plugins and settings screens to `manage_options` users when the site used either feature (any non-blank `drift_welcome_white_label` value, or an agency user). It stops once `DRIFT_VENEER_VERSION` is defined or the user dismisses it (`drift_welcome_dismissed_veneer_notice` user meta). The 1.x data is left alone until uninstall.
 
 ## Quick links
 
@@ -57,9 +61,10 @@ The custom cards repeater (`assets/admin.js`) clones a `<script type="text/templ
 | Key | Where | What |
 |---|---|---|
 | `drift_welcome_settings` | option (not autoloaded) | Welcome, Quick links and Colours tabs. One form per tab; a save only touches that tab's keys (`Drift_Welcome_Settings::SECTIONS`) |
-| `drift_welcome_white_label` | option (not autoloaded) | White Label tab. Every field blank = WordPress unchanged |
-| `drift_welcome_hidden_menus` | option (not autoloaded) | Top-level menu slugs hidden from non-agency users. Unset = `default_hidden_menus()` |
-| `drift_welcome_agency_user` | user meta | `'1'` on agency users |
+| `drift_welcome_dismissed_veneer_notice` | user meta | `'1'` once the user dismisses the moved-to-Veneer notice |
+| `drift_welcome_white_label` | option | 1.x only. No longer written; read to decide whether to show the moved-to-Veneer notice |
+| `drift_welcome_hidden_menus` | option | 1.x only. No longer read or written |
+| `drift_welcome_agency_user` | user meta | 1.x only. No longer written; read to decide whether to show the moved-to-Veneer notice |
 
 Images are stored as attachment IDs, so they survive a domain change. All of it is removed in `uninstall.php`. Never rename these keys once released: sites have live data under them.
 
@@ -92,7 +97,6 @@ add_filter( 'drift_welcome_quick_links', function ( $links ) {
     --require=./wp-content/plugins/plugin-check/cli.php
   ```
   Check a copy built from `.distignore`, not the repo, so dev files don't trip the `file_type` check.
-- Menu hiding can lock people out of admin screens. Test any change to `Drift_Welcome_Admin_Access` with no agency users, one agency user, and a non-agency administrator.
 - Directory guidelines review: the `wp-plugin-directory-guidelines` Claude Code skill.
 
 ## Releasing
@@ -102,7 +106,7 @@ add_filter( 'drift_welcome_quick_links', function ( $links ) {
 3. `.github/workflows/release.yml` checks the three versions match, builds `drift-welcome.zip` from `.distignore` and attaches it to the release.
 4. Once approved on WordPress.org, set the repo variable `WPORG_DEPLOY=true` and the secrets `SVN_USERNAME` / `SVN_PASSWORD`. Releases then deploy to SVN automatically, and readme/asset changes on `main` sync on their own (`wporg-assets.yml`).
 
-WordPress.org assets (icon, banners, screenshots) live in `.wordpress-org/`. Screenshots still need adding as `screenshot-1.png` to `screenshot-4.png` to match `readme.txt`.
+WordPress.org assets (icon, banners, screenshots) live in `.wordpress-org/`. Screenshots still need adding as `screenshot-1.png` to `screenshot-3.png` to match `readme.txt`.
 
 ## Licence
 
