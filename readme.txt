@@ -1,10 +1,10 @@
 === Drift: Welcome ===
 Contributors: driftcreativesystems
-Tags: dashboard, admin dashboard, white label, client dashboard, login screen
+Tags: dashboard, admin dashboard, client dashboard, welcome panel, quick links
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 2.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,13 +21,11 @@ Features:
 * **Custom cards** for anything else: a client portal, a booking system, a shared drive. Pick any Dashicon and choose whether it opens in a new tab.
 * **Colours**: set the panel and card colours to match the site, or keep the built-in ones.
 * **Every other dashboard widget is removed**, including ones added by other plugins, so nothing creeps back in later.
-* **White Label** (optional): hide the WordPress logo, footer credit and version number, add your own admin bar logo and footer text, and restyle the login screen with your logo, background and colours.
-* **Admin menus** (optional): mark yourself as an "Agency user" and hide menus such as Plugins, Appearance and Settings from everyone else, whatever their role. Hidden pages are blocked by URL too.
 * Everything is removed when you delete the plugin.
 
 = Privacy =
 
-Drift: Welcome doesn't connect to any external service, track you or collect data. It adds nothing to the front end of your site, apart from the admin bar logo for logged-in users if you set one.
+Drift: Welcome doesn't connect to any external service, track you or collect data. It adds nothing to the front end of your site.
 
 = For developers =
 
@@ -65,27 +63,29 @@ Those cards only appear once you've entered a URL under Settings → Drift: Welc
 
 Team links to a "team" post type, if your theme has one. If it uses a different name, such as "staff", enter it on the Quick links tab. Theme Setup links to a theme options page with the slug `theme-general-settings` (common with ACF Options Pages). Each card only shows if that screen exists and the user can open it.
 
-= How does menu hiding work? Can I lock myself out? =
+= Where has the White Label tab gone? =
 
-Tick "Agency user" on your own profile. From then on, the menus ticked on the White Label tab are hidden from everyone who isn't an agency user, and only agency users can change the White Label settings. Until at least one agency user exists, nothing is hidden. The Dashboard and each user's own Profile are never hidden, so the checkbox is always reachable.
-
-= Does it work with White Label CMS? =
-
-Use one or the other. Both change the login screen and admin bar. The White Label tab warns you while White Label CMS is active.
+Version 2.0.0 removed white labelling (admin bar, footer and login screen) and admin menu hiding. The free Drift: Veneer plugin does both. Settings aren't copied across, so set them up again there and tick "Agency user" again on each agency profile.
 
 == Screenshots ==
 
 1. The dashboard with the welcome panel and quick links.
 2. The Welcome tab: logo, heading and message.
 3. The Quick links tab, with custom cards.
-4. The White Label tab: branding, login screen and admin menus.
 
 == Changelog ==
+
+= 2.0.0 =
+* Removed: white labelling (WordPress branding, admin bar logo, admin footer, login screen) and agency users with admin menu hiding. Use Drift: Veneer instead.
+* Added: a notice on sites that used them, pointing to Drift: Veneer. It goes once Veneer is active or you dismiss it.
 
 = 1.0.0 =
 * First public release: welcome panel, quick links, custom cards, colours, white labelling of the admin and login screen, and admin menu hiding for non-agency users.
 
 == Upgrade Notice ==
+
+= 2.0.0 =
+White labelling and admin menu hiding have been removed. Install Drift: Veneer before updating if you use them, and set them up again there.
 
 = 1.0.0 =
 First public release.

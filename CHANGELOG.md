@@ -2,6 +2,22 @@
 
 All notable changes to this project are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [2.0.0] - 2026-12-04
+
+White labelling and admin menu hiding now live in **Drift: Veneer**, so they've been removed here. Drift: Welcome is back to the dashboard panel and quick links.
+
+### Added
+- Notice on the Dashboard, Plugins and settings screens for sites that used white labelling or had an agency user, pointing to Drift: Veneer. It stops once Veneer is active or the user dismisses it (`drift_welcome_dismissed_veneer_notice` user meta).
+
+### Removed
+- **White Label** tab and `Drift_Welcome_White_Label`: hiding WordPress branding, admin bar logo, admin footer text, login screen logo, background and colours, and the White Label CMS warning.
+- "Agency user" profile checkbox and admin menu hiding and URL blocking (`Drift_Welcome_Admin_Access`).
+- Admin menus list styles from `assets/admin.css`.
+
+### Changed
+- `drift_welcome_white_label`, `drift_welcome_hidden_menus` and `drift_welcome_agency_user` are no longer written or applied. They're kept until uninstall, which still removes them. Nothing is migrated to Veneer.
+- Plugin description, readme tags, features, FAQ and screenshots no longer mention white labelling.
+
 ## [1.0.0] - 2026-11-03
 
 First release as **Drift: Welcome**, a free WordPress.org plugin by Drift Creative Systems. Based on Bonsai Dashboard 1.4.1, which carries on separately for Bonsai client sites. There is no data migration between the two.

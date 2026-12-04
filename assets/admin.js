@@ -1,6 +1,6 @@
 /**
- * Drift: Welcome settings screen: the media library image pickers (Welcome
- * logo, White Label images), the custom cards repeater (add/remove rows) and
+ * Drift: Welcome settings screen: the media library image picker (Welcome
+ * logo), the custom cards repeater (add/remove rows) and
  * the colour pickers. Enqueued only on Settings → Drift: Welcome, see
  * Drift_Welcome_Admin::assets(). Only one tab is rendered per page
  * load, so every block below simply does nothing when its markup isn't on
