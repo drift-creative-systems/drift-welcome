@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+- The copyright year in the admin footer is a range once the year changes: 2026 now, 2026–2027 from next year.
+
 ## [2.0.0] - 2026-12-04
 
 White labelling and admin menu hiding now live in **Drift: Veneer**, so they've been removed here. Drift: Welcome is back to the dashboard panel and quick links.
