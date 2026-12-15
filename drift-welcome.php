@@ -13,6 +13,7 @@
  * Text Domain:       drift-welcome
  *
  * Copyright © 2026 Drift Creative Systems Ltd
+ * Drift Creative Systems Ltd. Registered in England and Wales, company number 17548220. Registered office: 167-169 Great Portland Street, 5th Floor, London W1W 5PF
  *
  * @package Drift_Welcome
  */
