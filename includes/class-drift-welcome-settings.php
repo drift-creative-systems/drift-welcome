@@ -6,7 +6,8 @@
  * Analytics and Support differ per site, so each is entered once and its
  * card only appears once a URL is set. The Team card's post type slug is
  * configurable, since themes name it differently (see
- * class-drift-welcome-dashboard.php). Custom cards are a free-form repeater
+ * class-drift-welcome-dashboard.php). Pages, Posts and Theme Setup can each be
+ * renamed or hidden (`builtin_cards`). Custom cards are a free-form repeater
  * for anything else a site wants on its dashboard.
  *
  * @package Drift_Welcome
@@ -38,9 +39,40 @@ final class Drift_Welcome_Settings {
 	 */
 	const SECTIONS = array(
 		'welcome'     => array( 'logo_id', 'logo_width', 'welcome_heading', 'welcome_text' ),
-		'quick-links' => array( 'analytics_url', 'support_url', 'team_cpt_slug', 'custom_cards' ),
+		'quick-links' => array( 'builtin_cards', 'analytics_url', 'support_url', 'team_cpt_slug', 'custom_cards' ),
 		'colours'     => array( 'welcome_bg_color', 'welcome_text_color', 'icon_color', 'text_color', 'hover_bg_color', 'hover_text_color' ),
 	);
+
+	/**
+	 * The built-in cards that can be renamed or hidden, with their default
+	 * labels.
+	 *
+	 * @return array<string, string> Card key => default label.
+	 */
+	public static function builtin_card_labels() {
+		return array(
+			'pages'       => __( 'Pages', 'drift-welcome' ),
+			'posts'       => __( 'Posts', 'drift-welcome' ),
+			'theme_setup' => __( 'Theme Setup', 'drift-welcome' ),
+		);
+	}
+
+	/**
+	 * One built-in card's saved options. A card with nothing saved is shown
+	 * with its default label, so sites updating from 1.x see no change.
+	 *
+	 * @param array  $settings self::get().
+	 * @param string $key      A self::builtin_card_labels() key.
+	 * @return array{show: bool, label: string} Label is '' when not renamed.
+	 */
+	public static function builtin_card( array $settings, $key ) {
+		$card = isset( $settings['builtin_cards'][ $key ] ) && is_array( $settings['builtin_cards'][ $key ] ) ? $settings['builtin_cards'][ $key ] : array();
+
+		return array(
+			'show'  => ! isset( $card['show'] ) || (bool) $card['show'],
+			'label' => isset( $card['label'] ) ? (string) $card['label'] : '',
+		);
+	}
 
 	/**
 	 * Every setting with its default. A blank heading means "Welcome back,
@@ -50,6 +82,7 @@ final class Drift_Welcome_Settings {
 	 */
 	public static function defaults() {
 		return array(
+			'builtin_cards'      => array(),
 			'analytics_url'      => '',
 			'support_url'        => '',
 			'team_cpt_slug'      => self::DEFAULT_TEAM_CPT_SLUG,
@@ -118,6 +151,8 @@ final class Drift_Welcome_Settings {
 	 */
 	private static function sanitize_field( $key, $value ) {
 		switch ( $key ) {
+			case 'builtin_cards':
+				return self::sanitize_builtin_cards( $value );
 			case 'analytics_url':
 			case 'support_url':
 				return esc_url_raw( (string) $value );
@@ -163,6 +198,33 @@ final class Drift_Welcome_Settings {
 			return self::DEFAULT_LOGO_WIDTH;
 		}
 		return max( self::MIN_LOGO_WIDTH, min( self::MAX_LOGO_WIDTH, $width ) );
+	}
+
+	/**
+	 * Show and label for each built-in card. An unticked checkbox isn't
+	 * posted, so a submitted card without `show` is hidden. A card that isn't
+	 * there at all (its label is always posted) keeps the default.
+	 *
+	 * @param mixed $raw $_POST['settings']['builtin_cards'], already unslashed.
+	 * @return array<string, array{show: bool, label: string}>
+	 */
+	private static function sanitize_builtin_cards( $raw ) {
+		$cards = array();
+
+		foreach ( array_keys( self::builtin_card_labels() ) as $key ) {
+			if ( ! is_array( $raw ) || ! isset( $raw[ $key ] ) || ! is_array( $raw[ $key ] ) ) {
+				continue;
+			}
+
+			$label = isset( $raw[ $key ]['label'] ) && is_scalar( $raw[ $key ]['label'] ) ? (string) $raw[ $key ]['label'] : '';
+
+			$cards[ $key ] = array(
+				'show'  => ! empty( $raw[ $key ]['show'] ),
+				'label' => sanitize_text_field( $label ),
+			);
+		}
+
+		return $cards;
 	}
 
 	/**

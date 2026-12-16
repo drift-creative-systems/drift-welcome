@@ -52,6 +52,8 @@ Built in `Drift_Welcome_Dashboard::get_quick_links()`, in this order. Each card 
 | Custom cards | Always, in save order. Rows without a label or URL are dropped at save time |
 | Support | A URL is set |
 
+Pages, Posts and Theme Setup can also be renamed or hidden on the Quick links tab. They're saved in `builtin_cards` (keys `pages`, `posts`, `theme_setup`; each has `show` and `label`). No saved entry means shown, and a blank label means the default name. Read them with `Drift_Welcome_Settings::builtin_card()`.
+
 Then `drift_welcome_quick_links` filters the list. Cards missing a label, URL or icon are dropped after the filter.
 
 The custom cards repeater (`assets/admin.js`) clones a `<script type="text/template">` built from the same `render_card_row()` that renders saved rows, so they can't drift apart. Row indices only increment, so a removed-then-added row can't collide with one still on the page.

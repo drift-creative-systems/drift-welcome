@@ -17,7 +17,7 @@ The standard WordPress dashboard is full of things site editors don't need: At a
 Features:
 
 * **Welcome panel** with an optional logo, a heading (or "Welcome back" and the user's name) and a short message with links, bold text and lists.
-* **Quick links** to Pages and Posts, plus Team, Theme Setup, Analytics and Support when they apply. Each card only shows when it leads somewhere the user can go.
+* **Quick links** to Pages and Posts, plus Team, Theme Setup, Analytics and Support when they apply. Each card only shows when it leads somewhere the user can go. Rename or hide the Pages, Posts and Theme Setup cards.
 * **Custom cards** for anything else: a client portal, a booking system, a shared drive. Pick any Dashicon and choose whether it opens in a new tab.
 * **Colours**: set the panel and card colours to match the site, or keep the built-in ones.
 * **Every other dashboard widget is removed**, including ones added by other plugins, so nothing creeps back in later.
@@ -59,6 +59,10 @@ They're removed while the plugin is active, including widgets added by other plu
 
 Those cards only appear once you've entered a URL under Settings → Drift: Welcome → Quick links.
 
+= Can I rename or remove the Pages, Posts and Theme Setup cards? =
+
+Yes. On Settings → Drift: Welcome → Quick links, type a new label (such as "News" for Posts) or untick Show. This only changes the dashboard cards, not the admin menu.
+
 = What are the Team and Theme Setup cards? =
 
 Team links to a "team" post type, if your theme has one. If it uses a different name, such as "staff", enter it on the Quick links tab. Theme Setup links to a theme options page with the slug `theme-general-settings` (common with ACF Options Pages). Each card only shows if that screen exists and the user can open it.
@@ -77,7 +81,9 @@ Version 2.0.0 removed white labelling (admin bar, footer and login screen) and a
 
 = 2.0.0 =
 * Removed: white labelling (WordPress branding, admin bar logo, admin footer, login screen) and agency users with admin menu hiding. Use Drift: Veneer instead.
+* Added: rename or hide the Pages, Posts and Theme Setup cards on the Quick links tab.
 * Added: a notice on sites that used them, pointing to Drift: Veneer. It goes once Veneer is active or you dismiss it.
+* Tested up to WordPress 7.2.
 
 = 1.0.0 =
 * First public release: welcome panel, quick links, custom cards, colours, white labelling of the admin and login screen, and admin menu hiding for non-agency users.

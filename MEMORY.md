@@ -10,6 +10,8 @@ Decisions, gotchas and open items that aren't obvious from the code. Keep entrie
 - **2026-11-03: Bonsai-specific behaviour made conditional.** No default Support URL (was the Bonsai Zendesk). Theme Setup only when `theme-general-settings` is in the user's menu. Dropped the theme ACF `primary_colour` / `secondary_colour` read; the Colours tab covers it.
 - **2026-11-03: Drift admin footer at priority 100**, late, so the company details stay on the plugin's own screen even when a white label plugin hides or replaces the footer elsewhere.
 - **2026-12-04: White labelling and menu hiding removed in 2.0.0 (major bump).** Drift: Veneer covers both. No migration (Veneer uses its own option and `drift_veneer_agency_user` meta). A dismissible notice shows on sites that used them until Veneer is active; the 1.x data stays until uninstall.
+- **2026-12-16: Pages, Posts and Theme Setup cards can be renamed or hidden (2.0.0).** Dashboard cards only; renaming or hiding admin menu items stays in Drift: Veneer.
+- **2026-12-16: 2.0.0 checks.** PHPCS and Plugin Check clean, all three tabs save, moved-to-Veneer notice tested on WordPress 7.2 (SQLite).
 - **Carried over from Bonsai Dashboard:**
   - Widgets are removed from `$wp_meta_boxes`, not hidden with CSS.
   - One form per tab; a save only touches that tab's keys.
@@ -23,6 +25,4 @@ Decisions, gotchas and open items that aren't obvious from the code. Keep entrie
 ## Open items / tech debt
 
 - [ ] Screenshots for WordPress.org (`.wordpress-org/screenshot-1..3.png`).
-- [ ] Run Plugin Check before submitting to WordPress.org. PHPCS (WordPress standard) and PHPCompatibilityWP 7.4+ were clean on 2026-11-03.
-- [ ] Smoke test on a real install: dashboard, all three tabs save, the moved-to-Veneer notice (shows with 1.x data, hides with Veneer active or after Dismiss).
 - [ ] Possible: widget chrome (title bar, drag handle) is still core postbox markup with the toggle hidden. Revisit only if it looks distracting.
