@@ -3,7 +3,7 @@
  * Settings → Drift: Welcome. One tab per page load (?tab=…), each with its
  * own form:
  *   - Welcome     logo, heading and text at the top of the dashboard
- *   - Quick links Analytics/Support URLs, Team post type, custom cards
+ *   - Quick links Built-in card names and visibility, Analytics/Support URLs, Team post type, custom cards
  *   - Colours     welcome panel and card colour overrides
  *
  * Every tab saves through handle_save(), which only updates the posted tab's
@@ -106,7 +106,7 @@ final class Drift_Welcome_Admin {
 			),
 			'quick-links' => array(
 				'label'       => __( 'Quick links', 'drift-welcome' ),
-				'description' => __( 'Pages and Posts always link to this site\'s own admin screens. Everything else is set here.', 'drift-welcome' ),
+				'description' => __( 'The cards under the welcome message. Rename or hide the built-in ones, or add your own.', 'drift-welcome' ),
 				'render'      => array( __CLASS__, 'render_quick_links_tab' ),
 			),
 			'colours'     => array(
@@ -420,8 +420,18 @@ final class Drift_Welcome_Admin {
 		$settings = Drift_Welcome_Settings::get();
 		self::open_form( 'quick-links' );
 		?>
+			<section class="drift-welcome__card" aria-labelledby="drift-welcome-builtin-title">
+				<h2 class="drift-welcome__card-title" id="drift-welcome-builtin-title"><?php esc_html_e( 'Pages, Posts and Theme Setup', 'drift-welcome' ); ?></h2>
+				<p class="drift-welcome__intro"><?php esc_html_e( 'Untick a card to take it off the dashboard for everyone, or give it another name, such as "News" for Posts. Left blank, the usual name is used. This only changes the dashboard cards, not the admin menu. Theme Setup only shows if the theme has that options page.', 'drift-welcome' ); ?></p>
+				<table class="form-table" role="presentation">
+					<?php foreach ( Drift_Welcome_Settings::builtin_card_labels() as $key => $default_label ) : ?>
+						<?php self::render_builtin_card_row( $key, $default_label, Drift_Welcome_Settings::builtin_card( $settings, $key ) ); ?>
+					<?php endforeach; ?>
+				</table>
+			</section>
+
 			<section class="drift-welcome__card" aria-labelledby="drift-welcome-links-title">
-				<h2 class="drift-welcome__card-title" id="drift-welcome-links-title"><?php esc_html_e( 'Built-in links', 'drift-welcome' ); ?></h2>
+				<h2 class="drift-welcome__card-title" id="drift-welcome-links-title"><?php esc_html_e( 'Analytics, Support and Team', 'drift-welcome' ); ?></h2>
 				<table class="form-table" role="presentation">
 					<tr>
 						<th scope="row"><label for="drift-welcome-analytics-url"><?php esc_html_e( 'Analytics URL', 'drift-welcome' ); ?></label></th>
@@ -476,6 +486,38 @@ final class Drift_Welcome_Admin {
 
 			<?php submit_button( __( 'Save quick links', 'drift-welcome' ) ); ?>
 		</form>
+		<?php
+	}
+
+	/**
+	 * Show checkbox and label field for one built-in card.
+	 *
+	 * @param string $key           A Drift_Welcome_Settings::builtin_card_labels() key.
+	 * @param string $default_label Label used when the field is blank.
+	 * @param array  $card          Drift_Welcome_Settings::builtin_card().
+	 * @return void
+	 */
+	private static function render_builtin_card_row( $key, $default_label, array $card ) {
+		$name = 'settings[builtin_cards][' . $key . ']';
+		$id   = 'drift-welcome-builtin-' . $key;
+		?>
+		<tr>
+			<th scope="row"><?php echo esc_html( $default_label ); ?></th>
+			<td>
+				<div class="drift-welcome-inline-fields">
+					<label for="<?php echo esc_attr( $id . '-show' ); ?>">
+						<input type="checkbox" id="<?php echo esc_attr( $id . '-show' ); ?>" name="<?php echo esc_attr( $name . '[show]' ); ?>" value="1" <?php checked( $card['show'] ); ?>>
+						<?php esc_html_e( 'Show', 'drift-welcome' ); ?>
+						<span class="screen-reader-text"><?php echo esc_html( $default_label ); ?></span>
+					</label>
+					<label for="<?php echo esc_attr( $id . '-label' ); ?>">
+						<?php esc_html_e( 'Label', 'drift-welcome' ); ?>
+						<span class="screen-reader-text"><?php echo esc_html( $default_label ); ?></span>
+					</label>
+					<input type="text" id="<?php echo esc_attr( $id . '-label' ); ?>" name="<?php echo esc_attr( $name . '[label]' ); ?>" class="regular-text" value="<?php echo esc_attr( $card['label'] ); ?>" placeholder="<?php echo esc_attr( $default_label ); ?>">
+				</div>
+			</td>
+		</tr>
 		<?php
 	}
 

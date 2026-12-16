@@ -4,7 +4,7 @@
  * meta. The dashboard replacement itself is runtime only, so there's nothing
  * else to clean up.
  *
- * drift_welcome_white_label, drift_welcome_hidden_menus and
+ * The keys drift_welcome_white_label, drift_welcome_hidden_menus and
  * drift_welcome_agency_user are left over from 1.x (white labelling and menu
  * hiding moved to Drift: Veneer in 2.0.0) and are still removed here.
  *
