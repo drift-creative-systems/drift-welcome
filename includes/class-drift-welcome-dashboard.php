@@ -261,35 +261,44 @@ final class Drift_Welcome_Dashboard {
 	 * custom cards, Support. Each only shows when it leads somewhere the user
 	 * can go: Pages and Posts need the capability, Theme Setup needs the page
 	 * in the user's menu, Team needs its post type, Analytics and Support
-	 * need a URL.
+	 * need a URL. Pages, Posts and Theme Setup can also be renamed or hidden
+	 * on the Quick links tab.
 	 *
 	 * @param array $settings Drift_Welcome_Settings::get().
 	 * @return array[] Each: label, url, icon (Dashicons class), optional
 	 *                 external (bool) and sub (a second line of text).
 	 */
 	private static function get_quick_links( array $settings ) {
-		$links = array();
+		$links  = array();
+		$labels = Drift_Welcome_Settings::builtin_card_labels();
+		$show   = array();
 
-		if ( current_user_can( 'edit_pages' ) ) {
+		foreach ( $labels as $key => $default_label ) {
+			$card           = Drift_Welcome_Settings::builtin_card( $settings, $key );
+			$show[ $key ]   = $card['show'];
+			$labels[ $key ] = '' !== $card['label'] ? $card['label'] : $default_label;
+		}
+
+		if ( $show['pages'] && current_user_can( 'edit_pages' ) ) {
 			$links[] = array(
-				'label' => __( 'Pages', 'drift-welcome' ),
+				'label' => $labels['pages'],
 				'url'   => admin_url( 'edit.php?post_type=page' ),
 				'icon'  => 'dashicons-admin-page',
 			);
 		}
 
-		if ( current_user_can( 'edit_posts' ) ) {
+		if ( $show['posts'] && current_user_can( 'edit_posts' ) ) {
 			$links[] = array(
-				'label' => __( 'Posts', 'drift-welcome' ),
+				'label' => $labels['posts'],
 				'url'   => admin_url( 'edit.php' ),
 				'icon'  => 'dashicons-admin-post',
 			);
 		}
 
-		$theme_setup = self::menu_url( self::THEME_SETUP_SLUG );
+		$theme_setup = $show['theme_setup'] ? self::menu_url( self::THEME_SETUP_SLUG ) : '';
 		if ( '' !== $theme_setup ) {
 			$links[] = array(
-				'label' => __( 'Theme Setup', 'drift-welcome' ),
+				'label' => $labels['theme_setup'],
 				'url'   => $theme_setup,
 				'icon'  => 'dashicons-admin-tools',
 			);

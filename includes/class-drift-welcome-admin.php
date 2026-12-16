@@ -3,16 +3,14 @@
  * Settings → Drift: Welcome. One tab per page load (?tab=…), each with its
  * own form:
  *   - Welcome     logo, heading and text at the top of the dashboard
- *   - Quick links Analytics/Support URLs, Team post type, custom cards
+ *   - Quick links Built-in card names and visibility, Analytics/Support URLs, Team post type, custom cards
  *   - Colours     welcome panel and card colour overrides
- *   - White Label admin branding, login screen, admin menus
- *                 (class-drift-welcome-white-label.php and
- *                 class-drift-welcome-admin-access.php). Only listed for
- *                 users who pass Drift_Welcome_Admin_Access::can_manage().
  *
- * The first three save through handle_save(), which only updates the posted
- * tab's keys (Drift_Welcome_Settings::SECTIONS). White Label has its own
- * option and handler.
+ * Every tab saves through handle_save(), which only updates the posted tab's
+ * keys (Drift_Welcome_Settings::SECTIONS).
+ *
+ * White labelling and admin menu hiding were removed in 2.0.0; Drift: Veneer
+ * does both. moved_notice() tells sites that used them in 1.x.
  *
  * @package Drift_Welcome
  */
@@ -25,6 +23,15 @@ defined( 'ABSPATH' ) || exit;
 final class Drift_Welcome_Admin {
 
 	const SLUG = 'drift-welcome';
+
+	/** 1.x White Label settings. No longer used; read only to show moved_notice(). */
+	const LEGACY_WHITE_LABEL_OPTION = 'drift_welcome_white_label';
+
+	/** 1.x "Agency user" flag. No longer used; read only to show moved_notice(). */
+	const LEGACY_AGENCY_META = 'drift_welcome_agency_user';
+
+	/** User meta set when a user dismisses moved_notice(). */
+	const MOVED_NOTICE_META = 'drift_welcome_dismissed_veneer_notice';
 
 	const CAPABILITY = 'manage_options';
 
@@ -45,7 +52,10 @@ final class Drift_Welcome_Admin {
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
 		add_action( 'admin_post_drift_welcome_save', array( __CLASS__, 'handle_save' ) );
 		add_action( 'admin_notices', array( __CLASS__, 'conflict_notice' ) );
-		// After the White Label footer (99), so the company details stay on this screen.
+		add_action( 'admin_notices', array( __CLASS__, 'moved_notice' ) );
+		add_action( 'admin_post_drift_welcome_dismiss_veneer_notice', array( __CLASS__, 'dismiss_moved_notice' ) );
+		// Late, so the company details stay on this screen even when a white
+		// label plugin (e.g. Drift: Veneer) replaces the footer elsewhere.
 		add_filter( 'admin_footer_text', array( __CLASS__, 'footer_text' ), 100 );
 		add_filter( 'plugin_action_links_' . plugin_basename( DRIFT_WELCOME_FILE ), array( __CLASS__, 'action_links' ) );
 	}
@@ -96,7 +106,7 @@ final class Drift_Welcome_Admin {
 			),
 			'quick-links' => array(
 				'label'       => __( 'Quick links', 'drift-welcome' ),
-				'description' => __( 'Pages and Posts always link to this site\'s own admin screens. Everything else is set here.', 'drift-welcome' ),
+				'description' => __( 'The cards under the welcome message. Rename or hide the built-in ones, or add your own.', 'drift-welcome' ),
 				'render'      => array( __CLASS__, 'render_quick_links_tab' ),
 			),
 			'colours'     => array(
@@ -105,16 +115,6 @@ final class Drift_Welcome_Admin {
 				'render'      => array( __CLASS__, 'render_colours_tab' ),
 			),
 		);
-
-		// Clients shouldn't be able to rebrand the admin or change which menus
-		// they can see. See class-drift-welcome-admin-access.php.
-		if ( Drift_Welcome_Admin_Access::can_manage() ) {
-			$tabs['white-label'] = array(
-				'label'       => __( 'White Label', 'drift-welcome' ),
-				'description' => __( 'Admin branding, the login screen, and which menus non-agency users can see. Anything left blank keeps WordPress\'s own default.', 'drift-welcome' ),
-				'render'      => array( 'Drift_Welcome_White_Label', 'render_tab' ),
-			);
-		}
 
 		return $tabs;
 	}
@@ -184,6 +184,84 @@ final class Drift_Welcome_Admin {
 	}
 
 	/**
+	 * Whether this site used 1.x white labelling or menu hiding: any saved
+	 * White Label value, or at least one agency user. Saved hidden menus alone
+	 * don't count, as hiding only ever applied once an agency user existed.
+	 *
+	 * @return bool
+	 */
+	private static function used_white_label() {
+		$white_label = get_option( self::LEGACY_WHITE_LABEL_OPTION, array() );
+
+		// Blank fields are '', '0' or 0, so array_filter() leaves only set ones.
+		if ( is_array( $white_label ) && array_filter( $white_label ) ) {
+			return true;
+		}
+
+		return (bool) get_users(
+			array(
+				'meta_key'    => self::LEGACY_AGENCY_META, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- One lookup, only on three screens until dismissed.
+				'meta_value'  => '1', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- As above.
+				'number'      => 1,
+				'fields'      => 'ID',
+				'count_total' => false,
+			)
+		);
+	}
+
+	/**
+	 * 2.0.0 removed white labelling and admin menu hiding. On sites that used
+	 * them, tell admins where they've gone, until Drift: Veneer is active or
+	 * they dismiss it. Dashboard, Plugins and this screen only.
+	 *
+	 * @return void
+	 */
+	public static function moved_notice() {
+		if ( defined( 'DRIFT_VENEER_VERSION' ) || ! current_user_can( self::CAPABILITY ) ) {
+			return;
+		}
+
+		$screen = get_current_screen();
+		if ( ! $screen || ( ! in_array( $screen->id, array( 'dashboard', 'plugins' ), true ) && ! self::is_screen() ) ) {
+			return;
+		}
+
+		if ( get_user_meta( get_current_user_id(), self::MOVED_NOTICE_META, true ) || ! self::used_white_label() ) {
+			return;
+		}
+
+		$dismiss_url = wp_nonce_url( admin_url( 'admin-post.php?action=drift_welcome_dismiss_veneer_notice' ), 'drift_welcome_dismiss_veneer_notice' );
+		?>
+		<div class="notice notice-warning">
+			<p><?php esc_html_e( 'Drift: Welcome no longer includes white labelling or admin menu hiding, so the admin bar, footer, login screen and menus are back to normal. To brand them and hide menus from clients again, use the free Drift: Veneer plugin. Your old settings aren\'t copied across: set them up again there, and tick "Agency user" again on each agency profile.', 'drift-welcome' ); ?></p>
+			<p>
+				<?php if ( current_user_can( 'install_plugins' ) ) : ?>
+					<a class="button button-primary" href="<?php echo esc_url( admin_url( 'plugin-install.php?s=drift-veneer&tab=search&type=term' ) ); ?>"><?php esc_html_e( 'Find Drift: Veneer', 'drift-welcome' ); ?></a>
+				<?php endif; ?>
+				<a class="button" href="<?php echo esc_url( $dismiss_url ); ?>"><?php esc_html_e( 'Dismiss', 'drift-welcome' ); ?></a>
+			</p>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Hides moved_notice() for the current user, then goes back.
+	 *
+	 * @return void
+	 */
+	public static function dismiss_moved_notice() {
+		if ( ! current_user_can( self::CAPABILITY ) ) {
+			wp_die( esc_html__( 'You do not have permission to do that.', 'drift-welcome' ) );
+		}
+
+		check_admin_referer( 'drift_welcome_dismiss_veneer_notice' );
+		update_user_meta( get_current_user_id(), self::MOVED_NOTICE_META, '1' );
+
+		wp_safe_redirect( wp_get_referer() ? wp_get_referer() : admin_url() );
+		exit;
+	}
+
+	/**
 	 * Copyright and company details in the admin footer, on this screen only.
 	 *
 	 * @param string $text Footer text.
@@ -194,7 +272,7 @@ final class Drift_Welcome_Admin {
 			return $text;
 		}
 
-		return 'Copyright &copy; ' . esc_html( wp_date( 'Y' ) ) . ' Drift Creative Systems Ltd &middot; Registered in England and Wales, company number 17548220. Registered office: 167-169 Great Portland Street, 5th Floor, London W1W 5PF';
+		return 'Copyright &copy; ' . ( '2026' === wp_date( 'Y' ) ? '2026' : '2026&ndash;' . esc_html( wp_date( 'Y' ) ) ) . ' Drift Creative Systems Ltd &middot; Registered in England and Wales, company number 17548220. Registered office: 167-169 Great Portland Street, 5th Floor, London W1W 5PF';
 	}
 
 	/**
@@ -342,8 +420,18 @@ final class Drift_Welcome_Admin {
 		$settings = Drift_Welcome_Settings::get();
 		self::open_form( 'quick-links' );
 		?>
+			<section class="drift-welcome__card" aria-labelledby="drift-welcome-builtin-title">
+				<h2 class="drift-welcome__card-title" id="drift-welcome-builtin-title"><?php esc_html_e( 'Pages, Posts and Theme Setup', 'drift-welcome' ); ?></h2>
+				<p class="drift-welcome__intro"><?php esc_html_e( 'Untick a card to take it off the dashboard for everyone, or give it another name, such as "News" for Posts. Left blank, the usual name is used. This only changes the dashboard cards, not the admin menu. Theme Setup only shows if the theme has that options page.', 'drift-welcome' ); ?></p>
+				<table class="form-table" role="presentation">
+					<?php foreach ( Drift_Welcome_Settings::builtin_card_labels() as $key => $default_label ) : ?>
+						<?php self::render_builtin_card_row( $key, $default_label, Drift_Welcome_Settings::builtin_card( $settings, $key ) ); ?>
+					<?php endforeach; ?>
+				</table>
+			</section>
+
 			<section class="drift-welcome__card" aria-labelledby="drift-welcome-links-title">
-				<h2 class="drift-welcome__card-title" id="drift-welcome-links-title"><?php esc_html_e( 'Built-in links', 'drift-welcome' ); ?></h2>
+				<h2 class="drift-welcome__card-title" id="drift-welcome-links-title"><?php esc_html_e( 'Analytics, Support and Team', 'drift-welcome' ); ?></h2>
 				<table class="form-table" role="presentation">
 					<tr>
 						<th scope="row"><label for="drift-welcome-analytics-url"><?php esc_html_e( 'Analytics URL', 'drift-welcome' ); ?></label></th>
@@ -402,6 +490,38 @@ final class Drift_Welcome_Admin {
 	}
 
 	/**
+	 * Show checkbox and label field for one built-in card.
+	 *
+	 * @param string $key           A Drift_Welcome_Settings::builtin_card_labels() key.
+	 * @param string $default_label Label used when the field is blank.
+	 * @param array  $card          Drift_Welcome_Settings::builtin_card().
+	 * @return void
+	 */
+	private static function render_builtin_card_row( $key, $default_label, array $card ) {
+		$name = 'settings[builtin_cards][' . $key . ']';
+		$id   = 'drift-welcome-builtin-' . $key;
+		?>
+		<tr>
+			<th scope="row"><?php echo esc_html( $default_label ); ?></th>
+			<td>
+				<div class="drift-welcome-inline-fields">
+					<label for="<?php echo esc_attr( $id . '-show' ); ?>">
+						<input type="checkbox" id="<?php echo esc_attr( $id . '-show' ); ?>" name="<?php echo esc_attr( $name . '[show]' ); ?>" value="1" <?php checked( $card['show'] ); ?>>
+						<?php esc_html_e( 'Show', 'drift-welcome' ); ?>
+						<span class="screen-reader-text"><?php echo esc_html( $default_label ); ?></span>
+					</label>
+					<label for="<?php echo esc_attr( $id . '-label' ); ?>">
+						<?php esc_html_e( 'Label', 'drift-welcome' ); ?>
+						<span class="screen-reader-text"><?php echo esc_html( $default_label ); ?></span>
+					</label>
+					<input type="text" id="<?php echo esc_attr( $id . '-label' ); ?>" name="<?php echo esc_attr( $name . '[label]' ); ?>" class="regular-text" value="<?php echo esc_attr( $card['label'] ); ?>" placeholder="<?php echo esc_attr( $default_label ); ?>">
+				</div>
+			</td>
+		</tr>
+		<?php
+	}
+
+	/**
 	 * Colours tab.
 	 *
 	 * @return void
@@ -451,9 +571,9 @@ final class Drift_Welcome_Admin {
 	}
 
 	/**
-	 * Media library image picker, storing an attachment ID. Shared by the
-	 * Welcome tab's logo and the White Label tab's images; assets/admin.js
-	 * binds to the class names, so every instance works the same.
+	 * Media library image picker, storing an attachment ID. Used for the
+	 * Welcome tab's logo; assets/admin.js binds to the class names, so any
+	 * further instance works the same.
 	 *
 	 * @param string $name          Input name, e.g. "settings[logo_id]".
 	 * @param string $id            Hidden input ID.
