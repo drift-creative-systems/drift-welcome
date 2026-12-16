@@ -3,11 +3,21 @@
 # Once the plugin is approved on WordPress.org, set the repo variable
 # WPORG_DEPLOY to "true" and add the SVN_USERNAME / SVN_PASSWORD secrets, and
 # the same release is also deployed to the plugin directory.
-name: Release
+#
+# It can also be run by hand (Actions → Release zip → Run workflow) with an
+# existing release's tag, to rebuild that release's zip. A manual run never
+# deploys to WordPress.org.
+name: Release zip
 
 on:
   release:
     types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing release tag to build the zip for, e.g. v2.0.0'
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -19,9 +29,11 @@ jobs:
   zip:
     runs-on: ubuntu-latest
     env:
-      TAG: ${{ github.event.release.tag_name }}
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
 
       - name: Check tag matches plugin version
         run: |
@@ -48,7 +60,7 @@ jobs:
 
   wporg:
     needs: zip
-    if: vars.WPORG_DEPLOY == 'true'
+    if: github.event_name == 'release' && vars.WPORG_DEPLOY == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

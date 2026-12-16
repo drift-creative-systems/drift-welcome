@@ -105,7 +105,7 @@ add_filter( 'drift_welcome_quick_links', function ( $links ) {
 
 1. Bump the version in **three** places: the `Version:` header, `DRIFT_WELCOME_VERSION` and `Stable tag:` in `readme.txt`. Add a changelog entry to both `readme.txt` and `CHANGELOG.md`.
 2. Merge `develop` → `main`, then publish a GitHub release tagged `vX.Y.Z`.
-3. `.github/workflows/release.yml` checks the three versions match, builds `drift-welcome.zip` from `.distignore` and attaches it to the release.
+3. `.github/workflows/release-zip.yml` checks the three versions match, builds `drift-welcome.zip` from `.distignore` and attaches it to the release. If it doesn't start, run it by hand: `gh workflow run release-zip.yml -f tag=vX.Y.Z`.
 4. Once approved on WordPress.org, set the repo variable `WPORG_DEPLOY=true` and the secrets `SVN_USERNAME` / `SVN_PASSWORD`. Releases then deploy to SVN automatically, and readme/asset changes on `main` sync on their own (`wporg-assets.yml`).
 
 WordPress.org assets (icon, banners, screenshots) live in `.wordpress-org/`. Screenshots still need adding as `screenshot-1.png` to `screenshot-3.png` to match `readme.txt`.
