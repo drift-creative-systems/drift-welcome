@@ -1,6 +1,6 @@
 # Pushes readme.txt and .wordpress-org/ (icons, banners, screenshots) to the
 # WordPress.org SVN repo without a new release, e.g. after bumping
-# "Tested up to". Only runs once WPORG_DEPLOY is "true" (see release.yml).
+# "Tested up to". Only runs once WPORG_DEPLOY is "true" (see release-zip.yml).
 name: WordPress.org readme and assets
 
 on:
